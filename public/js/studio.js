@@ -325,20 +325,36 @@ T.grit = {
 };
 
 // ---------- render ----------
+// Designs are laid out on a 900 x 1575 grid and drawn at a multiple of it:
+// the on-screen preview at 2x, downloads and print files at 3x (2700 x 4725 px, ~770 DPI at 2" x 3.5").
+const PREVIEW_SCALE = 2, PRINT_SCALE = 3;
 const cv = document.getElementById('card');
 const ctx = cv.getContext('2d');
-cv.width = W; cv.height = H;
+cv.width = W * PREVIEW_SCALE; cv.height = H * PREVIEW_SCALE;
+function hq(c) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; return c; }
+function drawAt(canvas, scale, template = S.template, variant = S.variant) {
+  const c = hq(canvas.getContext('2d'));
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
+  c.setTransform(scale, 0, 0, scale, 0, 0);
+  T[template].draw(c, variant);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+// full-resolution file for download / printing
+function printCanvas() {
+  const c = document.createElement('canvas'); c.width = W * PRINT_SCALE; c.height = H * PRINT_SCALE;
+  drawAt(c, PRINT_SCALE); return c;
+}
 function render() {
-  ctx.clearRect(0, 0, W, H);
-  T[S.template].draw(ctx, S.variant);
+  drawAt(cv, PREVIEW_SCALE);
 }
 
 // mini previews in the template picker
 function renderThumbs() {
   document.querySelectorAll('.tpl canvas').forEach((t) => {
     const k = t.dataset.t, x = t.getContext('2d');
-    t.width = 180; t.height = 315; x.save(); x.scale(180 / W, 315 / H);
-    T[k].draw(x, k === S.template ? S.variant : T[k].variants[0]); x.restore();
+    const tw = Math.round(120 * Math.max(2, window.devicePixelRatio || 1));
+    t.width = tw; t.height = Math.round(tw * H / W);
+    drawAt(t, tw / W, k, k === S.template ? S.variant : T[k].variants[0]);
   });
 }
 
@@ -378,9 +394,9 @@ document.getElementById('photo').addEventListener('change', (e) => {
   const img = new Image();
   img.onload = () => {
     // downscale big phone photos so everything stays fast
-    const max = 1400, s = Math.min(1, max / Math.max(img.width, img.height));
+    const max = 3000, s = Math.min(1, max / Math.max(img.width, img.height)); // keep full detail for print
     const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    hq(c.getContext('2d')).drawImage(img, 0, 0, c.width, c.height);
     S.photo = c; S.gray = toGray(c); S.zoom = 1; S.ox = 0; S.oy = 0;
     document.getElementById('zoom').value = 1; document.getElementById('photo-tools').hidden = false;
     render(); renderThumbs(); URL.revokeObjectURL(img.src);
@@ -405,7 +421,7 @@ cv.addEventListener('pointermove', (e) => {
 
 const slug = (s) => String(s || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'card';
 document.getElementById('download').addEventListener('click', () => {
-  cv.toBlob((b) => {
+  printCanvas().toBlob((b) => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(b);
     a.download = `barber-pulse-${slug(handle())}-${slug(T[S.template].name)}.png`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -418,7 +434,7 @@ let orderPromo;
 document.getElementById('order-btn').addEventListener('click', () => {
   document.getElementById('sf').hidden = false; document.getElementById('done').hidden = true;
   document.getElementById('s-err').textContent = '';
-  document.getElementById('s-img').src = cv.toDataURL('image/jpeg', 0.7);
+  document.getElementById('s-img').src = cv.toDataURL('image/jpeg', 0.85);
   document.getElementById('s-name').textContent = `${T[S.template].name}${T[S.template].variants.length > 1 ? ` · ${S.variant}` : ''}`;
   if (!document.getElementById('s-n').value && S.f.name !== 'Your Name') document.getElementById('s-n').value = S.f.name;
   orderPromo = promoWidget(document.getElementById('s-promo'), 'cards');
@@ -440,7 +456,7 @@ document.getElementById('sf').addEventListener('submit', async (e) => {
       promo_code: orderPromo?.code || '' } });
     if (r.uploads) {
       const put = (url, b) => fetch(url, { method: 'PUT', body: b, headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'false' } });
-      await Promise.all([put(r.uploads.preview, await blob(cv, 0.9)), r.uploads.photo && S.photo ? put(r.uploads.photo, await blob(S.photo, 0.9)) : null]);
+      await Promise.all([put(r.uploads.preview, await blob(printCanvas(), 0.95)), r.uploads.photo && S.photo ? put(r.uploads.photo, await blob(S.photo, 0.95)) : null]);
     }
     promoStore.set('');
     document.getElementById('done-msg').textContent = `We got your ${T[S.template].name} card${r.promo_label ? ` with ${r.promo_label}` : ''}. We'll reach out shortly to confirm everything before we print.`;
