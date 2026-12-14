@@ -1,0 +1,90 @@
+// Business Card Index: gallery, style filters, order dialog with promo code.
+let DESIGNS = [], STYLE = 'All', picked = null, orderPromo;
+
+// A code applied here is remembered and pre-filled in the order form.
+promoWidget(document.getElementById('hero-promo'), 'cards');
+
+(async function init() {
+  api('/api/me').then(({ user }) => {
+    if (!user) return;
+    const a = document.getElementById('nav-login'); a.textContent = 'My account'; a.href = user.role === 'admin' ? '/admin' : '/portal';
+    document.getElementById('o-n').value ||= user.name || '';
+    document.getElementById('o-e').value ||= user.email || '';
+    document.getElementById('o-p').value ||= user.phone || '';
+  }).catch(() => {});
+  try { DESIGNS = (await api('/api/cards')).designs; } catch (e) { DESIGNS = []; }
+  renderChips(); render();
+  const want = Number(new URLSearchParams(location.search).get('design'));
+  if (want && DESIGNS.some((d) => d.id === want)) openOrder(want);
+})();
+
+function renderChips() {
+  const styles = ['All', ...new Set(DESIGNS.map((d) => d.style).filter(Boolean))];
+  const el = document.getElementById('chips');
+  el.hidden = styles.length < 3;
+  el.innerHTML = styles.map((s) => `<button type="button" class="chip ${s === STYLE ? 'on' : ''}" aria-pressed="${s === STYLE}">${esc(s)}</button>`).join('');
+  el.onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; STYLE = b.textContent; renderChips(); render(); };
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  const list = DESIGNS.filter((d) => STYLE === 'All' || d.style === STYLE);
+  if (!DESIGNS.length) {
+    grid.innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>New designs are on the way</b>We're adding our card designs now. Want one made for your shop? DM <a href="https://www.instagram.com/barberpulse.co/" target="_blank" rel="noopener">@barberpulse.co</a>.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map((d) => `
+    <article class="bcard">
+      <button type="button" class="bcard-img ${d.back_url ? 'has-back' : ''}" data-id="${d.id}" aria-label="${d.back_url ? 'Flip to see the back of' : 'Choose'} ${esc(d.name)}">
+        <img class="front" src="${esc(d.front_url)}" alt="${esc(d.name)} business card, front" loading="lazy">
+        ${d.back_url ? `<img class="back" src="${esc(d.back_url)}" alt="${esc(d.name)} business card, back" loading="lazy"><span class="flip-hint">Tap to flip</span>` : ''}
+      </button>
+      <div class="bcard-info">
+        <div><h3>${esc(d.name)}</h3>${d.style ? `<span class="tag">${esc(d.style)}</span>` : ''}</div>
+        ${d.price_cents != null ? `<span class="bcard-price">from ${money(d.price_cents)}</span>` : ''}
+      </div>
+      ${d.description ? `<p class="bcard-desc">${esc(d.description)}</p>` : ''}
+      <button type="button" class="btn btn-primary btn-sm bcard-go" data-order="${d.id}">Choose this design</button>
+    </article>`).join('');
+  grid.querySelectorAll('.bcard-img').forEach((b) => b.addEventListener('click', () => {
+    if (b.classList.contains('has-back')) b.classList.toggle('flipped'); else openOrder(Number(b.dataset.id));
+  }));
+  grid.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', () => openOrder(Number(b.dataset.order))));
+}
+
+const dlg = document.getElementById('order');
+function openOrder(id) {
+  picked = DESIGNS.find((d) => d.id === id);
+  if (!picked) return;
+  document.getElementById('o-img').src = picked.front_url;
+  document.getElementById('o-img').alt = `${picked.name} business card`;
+  document.getElementById('o-name').textContent = picked.name;
+  document.getElementById('o-meta').textContent = [picked.style, picked.price_cents != null ? `from ${money(picked.price_cents)}` : ''].filter(Boolean).join(' · ');
+  document.getElementById('of').hidden = false; document.getElementById('order-done').hidden = true;
+  document.getElementById('o-err').textContent = '';
+  orderPromo = promoWidget(document.getElementById('order-promo'), 'cards');
+  history.replaceState(null, '', `?design=${id}`);
+  dlg.showModal();
+}
+function closeOrder() { dlg.close(); history.replaceState(null, '', location.pathname); }
+document.getElementById('order-close').onclick = closeOrder;
+document.getElementById('done-close').onclick = closeOrder;
+dlg.addEventListener('click', (e) => { if (e.target === dlg) closeOrder(); });
+
+document.getElementById('of').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('o-err'), btn = document.getElementById('o-go');
+  err.textContent = '';
+  busy(btn, true, 'Sending…');
+  try {
+    const r = await api('/api/cards/orders', { method: 'POST', body: {
+      design_id: picked.id, name: document.getElementById('o-n').value, business_name: document.getElementById('o-b').value,
+      email: document.getElementById('o-e').value, phone: document.getElementById('o-p').value,
+      quantity: Number(document.getElementById('o-q').value), details: document.getElementById('o-d').value,
+      promo_code: orderPromo?.code || '' } });
+    promoStore.set('');
+    document.getElementById('done-msg').textContent = `We got your request for "${picked.name}"${r.promo_label ? ` with ${r.promo_label}` : ''}. We'll reach out shortly to confirm your details.`;
+    document.getElementById('of').hidden = true; document.getElementById('order-done').hidden = false;
+  } catch (ex) { err.textContent = ex.message; }
+  busy(btn, false);
+});

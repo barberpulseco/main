@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business Card Index · The Barber Pulse</title>
+  <meta name="description" content="Browse every business card design from The Barber Pulse, pick your favourite and order it for your shop.">
+  <meta name="theme-color" content="#f1e7d8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="nav"><div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt=""><span>THE BARBER PULSE</span></a>
+    <nav class="nav-links">
+      <a class="hide-sm" href="/#packages">Packages</a>
+      <a class="hide-sm" href="/#barber-of-the-block">Top 5</a>
+      <a href="/login" id="nav-login">Log in</a>
+      <a class="btn btn-primary btn-sm" href="/signup">Get featured</a>
+    </nav>
+  </div></header>
+
+  <main>
+    <section class="cards-hero">
+      <div class="wrap">
+        <p class="eyebrow">The Barber Pulse · Print</p>
+        <h1>Business Card <span class="serif">Index</span></h1>
+        <p class="lead">Every card we've designed, in one place. Find a look you like, tap <b>Choose this design</b>, and we'll make it yours with your name, shop and handle.</p>
+        <div class="cards-promo" id="hero-promo"></div>
+      </div>
+    </section>
+
+    <section class="block" style="padding-top:28px">
+      <div class="wrap">
+        <div class="chips" id="chips" role="toolbar" aria-label="Filter by style"></div>
+        <div class="card-grid" id="grid"><p class="muted">Loading designs…</p></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="order-dialog" id="order" aria-labelledby="order-title">
+    <form id="of" method="dialog" novalidate>
+      <div class="order-head">
+        <h2 id="order-title">Order this design</h2>
+        <button type="button" class="botb-close" id="order-close" aria-label="Close">✕</button>
+      </div>
+      <div class="order-pick">
+        <img id="o-img" alt="">
+        <div><b id="o-name"></b><span id="o-meta" class="muted"></span></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="o-n">Your name</label><input id="o-n" type="text" autocomplete="name" required></div>
+        <div class="field"><label for="o-b">Shop / business name <span class="muted">(optional)</span></label><input id="o-b" type="text" autocomplete="organization"></div>
+        <div class="field"><label for="o-e">Email</label><input id="o-e" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="o-p">Phone</label><input id="o-p" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      </div>
+      <div class="field"><label for="o-q">How many cards?</label>
+        <select id="o-q"><option value="250">250 cards</option><option value="500">500 cards</option><option value="1000">1,000 cards</option></select></div>
+      <div class="field"><label for="o-d">What goes on your card?</label>
+        <textarea id="o-d" placeholder="Name, title, Instagram handle, phone, booking link, shop address…"></textarea></div>
+      <div id="order-promo" style="margin-top:14px"></div>
+      <p class="form-error" id="o-err"></p>
+      <div class="row" style="justify-content:space-between;margin-top:6px">
+        <span class="muted" style="font-size:13px">No payment now. We'll confirm details and pricing with you.</span>
+        <button type="submit" class="btn btn-primary" id="o-go">Send order request</button>
+      </div>
+    </form>
+    <div id="order-done" class="order-done" hidden>
+      <div class="big">✓</div>
+      <h2>Request sent</h2>
+      <p id="done-msg">We'll reach out shortly to confirm your card details.</p>
+      <button type="button" class="btn btn-dark" id="done-close">Back to the index</button>
+    </div>
+  </dialog>
+
+  <footer class="site"><div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="" style="width:30px;height:30px"><span>THE BARBER PULSE</span></a>
+    <span>North America · <a href="https://www.instagram.com/barberpulse.co/" target="_blank" rel="noopener">@barberpulse.co</a></span>
+  </div></footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/cards.js"></script>
+</body>
+</html>

@@ -13,7 +13,8 @@ const DAY = 86_400_000;
   CONFIG = await api('/api/config');
   bindUI();
   const tab = location.hash.slice(1);
-  showTab(['overview', 'shoots', 'barbers', 'shops'].includes(tab) ? tab : 'overview');
+  showTab(['overview', 'shoots', 'barbers', 'shops', 'cards'].includes(tab) ? tab : 'overview');
+  api('/api/admin/card-orders').then(({ orders }) => setOrderCount(orders.filter((o) => o.status === 'new').length)).catch(() => {});
 })().catch((e) => toast(e.message, true));
 
 function bindUI() {
@@ -43,7 +44,7 @@ function showTab(tab) {
   history.replaceState(null, '', `#${tab}`);
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hide', p.dataset.panel !== tab));
-  ({ overview: loadOverview, shoots: loadShoots, barbers: loadBarbers, shops: loadShops })[tab]();
+  ({ overview: loadOverview, shoots: loadShoots, barbers: loadBarbers, shops: loadShops, cards: loadCards })[tab]();
 }
 const refresh = () => showTab(state.tab);
 
@@ -246,6 +247,7 @@ async function openShoot(id) {
       <p class="muted" style="font-size:14px">${esc(s.shop_name || 'No shop')} ${s.shop_address ? `· ${esc(s.shop_address)}` : ''}</p>
       ${s.notes ? `<p style="margin-top:8px;font-size:14px"><b>Barber's note:</b> ${esc(s.notes)}</p>` : ''}
       ${s.addons.length ? `<p style="margin-top:6px;font-size:14px"><b>Add-ons:</b> ${s.addons.map((a) => esc(a.name)).join(', ')}</p>` : ''}
+      ${s.promo_code ? `<p style="margin-top:6px;font-size:14px"><b>Promo:</b> ${esc(s.promo_code)} (−${money(s.discount_cents, { exact: true })} already taken off the price)</p>` : ''}
     </div>
 
     <form class="card" id="sf">
@@ -449,4 +451,121 @@ async function loadShops() {
       <td>${s.next_visit ? fmt.dt(s.next_visit) : '—'}</td>
       <td class="num">${money(s.revenue_cents)}</td>
     </tr>`).join('') : '<tr><td colspan="7" class="empty">No shops yet.</td></tr>';
+}
+
+
+// ---------- business cards, orders, promo codes ----------
+const ORDER_STATUS = { new: 'New', in_progress: 'In progress', done: 'Done', cancelled: 'Cancelled' };
+function setOrderCount(n) { const el = document.getElementById('order-count'); el.textContent = n; el.classList.toggle('hide', !n); }
+
+async function loadCards() {
+  const [{ designs }, { orders }, { promos }] = await Promise.all([api('/api/admin/cards'), api('/api/admin/card-orders'), api('/api/admin/promos')]);
+  setOrderCount(orders.filter((o) => o.status === 'new').length);
+  document.getElementById('designs').innerHTML = designs.length ? designs.map((d) => `
+    <article class="bcard ${d.active ? '' : 'inactive'}">
+      <button type="button" class="bcard-img" onclick="editDesign(${d.id})" aria-label="Edit ${esc(d.name)}">
+        ${d.front_url ? `<img class="front" src="${esc(d.front_url)}" alt="">` : '<span class="noimg">No front image yet</span>'}
+      </button>
+      <div class="bcard-info"><div><h3>${esc(d.name)}</h3>${d.style ? `<span class="tag">${esc(d.style)}</span>` : ''} ${d.active ? '' : '<span class="tag">Hidden</span>'}</div>
+        ${d.price_cents != null ? `<span class="bcard-price">${money(d.price_cents)}</span>` : ''}</div>
+      <div class="row"><button class="btn btn-sm" onclick="editDesign(${d.id})">Edit</button>${d.back_url ? '<span class="muted" style="font-size:12px">Front + back</span>' : '<span class="muted" style="font-size:12px">Front only</span>'}</div>
+    </article>`).join('') : '<p class="muted">No designs yet. Click <b>+ New design</b> to add your first card.</p>';
+  window._designs = designs;
+
+  document.getElementById('orders-body').innerHTML = orders.length ? orders.map((o) => `
+    <tr>
+      <td>${fmt.dateY(o.created_at)}<br><small class="muted">${fmt.time(o.created_at)}</small></td>
+      <td><b>${esc(o.name)}</b>${o.business_name ? `<br><small>${esc(o.business_name)}</small>` : ''}<br><small><a href="tel:${esc(o.phone)}">${esc(o.phone || '')}</a> · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a></small></td>
+      <td>${esc(o.design_name || '—')}</td>
+      <td class="num">${o.quantity}</td>
+      <td>${o.promo_code ? `<b>${esc(o.promo_code)}</b><br><small class="muted">${esc(o.promo_label || '')}</small>` : '—'}</td>
+      <td style="max-width:280px;white-space:pre-wrap;font-size:13px">${esc(o.details || '')}</td>
+      <td><select onchange="setOrderStatus(${o.id}, this.value)" style="min-width:0;width:auto;padding:6px 8px;font-size:13px">${Object.entries(ORDER_STATUS).map(([k, l]) => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">No card orders yet.</td></tr>';
+
+  document.getElementById('promos-body').innerHTML = promos.length ? promos.map((p) => {
+    const expired = p.expires_at && new Date(p.expires_at) < Date.now(), full = p.max_uses && p.uses >= p.max_uses;
+    const state = !p.active ? ['cancelled', 'Off'] : expired ? ['owing', 'Expired'] : full ? ['owing', 'Used up'] : ['paid', 'Active'];
+    return `<tr>
+      <td><b style="letter-spacing:.04em">${esc(p.code)}</b>${p.note ? `<br><small class="muted">${esc(p.note)}</small>` : ''}</td>
+      <td>${esc(p.label)}</td>
+      <td class="num">${p.uses}${p.max_uses ? ` / ${p.max_uses}` : ''}</td>
+      <td>${p.expires_at ? fmt.dateY(p.expires_at) : '—'}</td>
+      <td><span class="pill ${state[0]}">${state[1]}</span></td>
+      <td class="num"><button class="linkbtn" onclick="togglePromo(${p.id}, ${!p.active})">${p.active ? 'Turn off' : 'Turn on'}</button> · <button class="linkbtn" style="color:var(--bad)" onclick="deletePromo(${p.id})">Delete</button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">No promo codes yet. Create one above.</td></tr>';
+}
+
+async function setOrderStatus(id, status) { try { await api(`/api/admin/card-orders/${id}`, { method: 'PATCH', body: { status } }); toast('Order updated'); loadCards(); } catch (e) { toast(e.message, true); } }
+async function togglePromo(id, active) { await api(`/api/admin/promos/${id}`, { method: 'PATCH', body: { active } }); loadCards(); }
+async function deletePromo(id) { if (!confirm('Delete this promo code? Orders that already used it keep it.')) return; await api(`/api/admin/promos/${id}`, { method: 'DELETE' }); loadCards(); }
+
+document.getElementById('promo-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await api('/api/admin/promos', { method: 'POST', body: { code: f.code.value, value: Number(f.value.value), kind: f.kind.value, applies_to: f.applies_to.value,
+      max_uses: f.max_uses.value || null, expires_at: f.expires_at.value ? new Date(`${f.expires_at.value}T23:59:59`).toISOString() : null } });
+    toast(`Code ${f.code.value.toUpperCase()} created`); f.reset(); loadCards();
+  } catch (err) { toast(err.message, true); }
+});
+
+async function newDesign() {
+  try { const { id } = await api('/api/admin/cards', { method: 'POST', body: { name: 'New design', active: false } }); await loadCards(); editDesign(id); }
+  catch (e) { toast(e.message, true); }
+}
+
+function editDesign(id) {
+  const d = window._designs.find((x) => x.id === id);
+  if (!d) return;
+  const side = (key, label) => `
+    <div class="field"><label>${label}</label>
+      <label class="dropzone" style="display:block;padding:0;overflow:hidden">
+        ${d[`${key}_url`] ? `<img src="${esc(d[`${key}_url`])}" alt="" style="width:100%;aspect-ratio:7/4;object-fit:cover;display:block">` : '<span style="display:block;padding:22px">Choose an image</span>'}
+        <input type="file" accept="image/*" class="sr" data-side="${key}"></label>
+      <span class="hint">Landscape image works best (about 1050 × 600).${d[`${key}_url`] ? ' Tap the image to replace it.' : ''}</span>
+      ${key === 'back' && d.back_url ? '<button type="button" class="linkbtn" data-clear="back" style="justify-self:start;font-size:13px">Remove back image</button>' : ''}
+    </div>`;
+  openDrawer(d.name, `
+    <form class="card" id="df2">
+      ${side('front', 'Front of card')}
+      ${side('back', 'Back of card <span class="muted">(optional, shows when clients flip it)</span>')}
+      <p class="muted" id="up2" style="font-size:13px"></p>
+      <div class="field"><label>Design name</label><input name="name" type="text" value="${esc(d.name)}" required></div>
+      <div class="grid2">
+        <div class="field"><label>Style <span class="muted">(used as a filter)</span></label><input name="style" type="text" value="${esc(d.style || '')}" placeholder="Minimal, Bold, Luxury…" list="styles"></div>
+        <div class="field"><label>Price from (CAD) <span class="muted">optional</span></label><input name="price" type="number" min="0" step="0.01" value="${d.price_cents != null ? (d.price_cents / 100).toFixed(2) : ''}"></div>
+      </div>
+      <datalist id="styles">${[...new Set(window._designs.map((x) => x.style).filter(Boolean))].map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
+      <div class="field"><label>Short description <span class="muted">optional</span></label><textarea name="description" placeholder="Matte black, orange foil logo…">${esc(d.description || '')}</textarea></div>
+      <label class="check"><input type="checkbox" name="active" ${d.active ? 'checked' : ''}><span>Show on the public Business Card Index</span></label>
+      <div class="row" style="margin-top:14px"><button class="btn btn-primary btn-sm">Save design</button><button type="button" class="linkbtn" style="color:var(--bad)" id="del-design">Delete design</button></div>
+    </form>`);
+  const f = document.getElementById('df2');
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    if (f.active.checked && !d.front_url) return toast('Add a front image before showing it publicly.', true);
+    try {
+      await api(`/api/admin/cards/${id}`, { method: 'PATCH', body: { name: f.name.value, style: f.style.value, description: f.description.value,
+        price_cents: f.price.value === '' ? null : Math.round(Number(f.price.value) * 100), active: f.active.checked } });
+      toast('Design saved'); closeDrawer(); loadCards();
+    } catch (err) { toast(err.message, true); }
+  };
+  f.querySelectorAll('input[type=file]').forEach((inp) => inp.addEventListener('change', async () => {
+    const file = inp.files[0]; if (!file) return;
+    const st = document.getElementById('up2'); st.textContent = 'Uploading…';
+    try {
+      const { path, url } = await api(`/api/admin/cards/${id}/sign`, { method: 'POST', body: { name: file.name } });
+      const r = await fetch(url, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' } });
+      if (!r.ok) throw new Error('Upload failed');
+      await api(`/api/admin/cards/${id}`, { method: 'PATCH', body: { [`${inp.dataset.side}_path`]: path } });
+      await loadCards(); editDesign(id); toast('Image uploaded');
+    } catch (err) { st.textContent = err.message; toast(err.message, true); }
+  }));
+  f.querySelector('[data-clear]')?.addEventListener('click', async () => { await api(`/api/admin/cards/${id}`, { method: 'PATCH', body: { back_path: null } }); await loadCards(); editDesign(id); });
+  document.getElementById('del-design').onclick = async () => {
+    if (!confirm('Delete this design? It will disappear from the index.')) return;
+    await api(`/api/admin/cards/${id}`, { method: 'DELETE' }); closeDrawer(); loadCards();
+  };
 }

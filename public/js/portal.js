@@ -104,8 +104,11 @@ function setupBooking() {
     const p = CONFIG.packages.find((x) => x.key === sel.value);
     document.getElementById('pkg-detail').textContent = p ? p.detail : '';
     const add = [...document.querySelectorAll('#addons input:checked')].reduce((t, i) => t + CONFIG.addons.find((a) => a.key === i.value).price, 0);
-    document.getElementById('total').textContent = money((p?.price || 0) + add);
+    const sub = (p?.price || 0) + add, off = promoOff(bookPromo?.applied, sub);
+    document.getElementById('total').textContent = money(sub - off);
+    document.getElementById('total-off').textContent = off ? `${money(sub)} − ${money(off)} (${bookPromo.applied.code})` : '';
   };
+  let bookPromo = promoWidget(document.getElementById('book-promo'), 'shoots', () => total());
   document.getElementById('bf').addEventListener('change', total);
   const where = document.getElementById('where'), other = document.getElementById('other-shop');
   where.addEventListener('change', () => {
@@ -123,8 +126,9 @@ function setupBooking() {
     try {
       await api('/api/my/bookings', { method: 'POST', body: {
         package_key: sel.value, addons: [...document.querySelectorAll('#addons input:checked')].map((i) => i.value),
-        preferred_at: fromLocalInput(when.value), notes: document.getElementById('notes').value, shop } });
-      e.target.reset(); total();
+        preferred_at: fromLocalInput(when.value), notes: document.getElementById('notes').value, shop, promo_code: bookPromo.code } });
+      e.target.reset(); promoStore.set('');
+      bookPromo = promoWidget(document.getElementById('book-promo'), 'shoots', () => total()); total();
       toast('Request sent! Ethan will confirm your slot.');
       await loadShoots();
       document.getElementById('shoots').scrollIntoView({ behavior: 'smooth' });

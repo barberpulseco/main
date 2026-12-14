@@ -155,3 +155,54 @@ function shopPicker(root, { onChange } = {}) {
   }
   return { get };
 }
+
+// ---------- Promo codes ----------
+// A code entered anywhere on the site is remembered on this device and pre-filled at checkout.
+const promoStore = {
+  get() { try { return localStorage.getItem('bp_promo') || ''; } catch { return ''; } },
+  set(v) { try { v ? localStorage.setItem('bp_promo', v) : localStorage.removeItem('bp_promo'); } catch {} },
+};
+
+// Renders "Have a promo code? [____] [Apply]" into root. target: 'cards' | 'shoots'.
+// onChange({ code, label, kind, value } | null) fires when a code is applied or removed.
+function promoWidget(root, target, onChange) {
+  root.classList.add('promo');
+  root.innerHTML = `
+    <label class="promo-label" for="${root.id}-in">Have a promo code?</label>
+    <div class="promo-row">
+      <input id="${root.id}-in" type="text" placeholder="Enter code" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn btn-dark btn-sm">Apply</button>
+    </div>
+    <p class="promo-msg" role="status" aria-live="polite"></p>`;
+  const input = root.querySelector('input'), btn = root.querySelector('button'), msg = root.querySelector('.promo-msg');
+  let applied = null;
+  const show = (text, good) => { msg.textContent = text; msg.className = `promo-msg ${good ? 'good' : text ? 'bad' : ''}`; };
+  async function apply(code, quiet) {
+    code = String(code || '').trim();
+    if (!code) { applied = null; promoStore.set(''); show(''); onChange?.(null); return; }
+    btn.disabled = true;
+    try {
+      const r = await api(`/api/promo?code=${encodeURIComponent(code)}&for=${target}`);
+      if (r.ok) {
+        applied = r; input.value = r.code; promoStore.set(r.code);
+        show(`✓ ${r.code} applied: ${r.label}`, true); btn.textContent = 'Remove';
+        onChange?.(r);
+      } else {
+        applied = null; onChange?.(null);
+        if (!quiet) show(r.error, false); else show('');
+      }
+    } catch (e) { if (!quiet) show(e.message, false); }
+    btn.disabled = false;
+  }
+  btn.addEventListener('click', () => {
+    if (applied) { applied = null; input.value = ''; promoStore.set(''); btn.textContent = 'Apply'; show(''); onChange?.(null); }
+    else apply(input.value);
+  });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+  input.addEventListener('input', () => { if (applied) { applied = null; btn.textContent = 'Apply'; show(''); onChange?.(null); } });
+  const saved = promoStore.get();
+  if (saved) { input.value = saved; apply(saved, true); }
+  return { get code() { return applied ? applied.code : ''; }, get applied() { return applied; } };
+}
+
+const promoOff = (p, cents) => (!p || !cents ? 0 : Math.min(cents, p.kind === 'percent' ? Math.round((cents * p.value) / 100) : p.value));
