@@ -206,3 +206,18 @@ function promoWidget(root, target, onChange) {
 }
 
 const promoOff = (p, cents) => (!p || !cents ? 0 : Math.min(cents, p.kind === 'percent' ? Math.round((cents * p.value) / 100) : p.value));
+
+// ---------- Instagram DM buttons ----------
+// Instagram can't pre-fill a DM from a link, so copy the message first; the person pastes it in the chat.
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  try {
+    const ta = Object.assign(document.createElement('textarea'), { value: t }); ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch { return false; }
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a.ig-dm[data-msg]'); if (!a) return;
+  copyText(a.dataset.msg).then((ok) => toast(ok ? 'Message copied. Paste it in the Instagram chat and send.' : `Send us: "${a.dataset.msg}"`));
+});
