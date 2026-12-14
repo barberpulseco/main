@@ -14,7 +14,7 @@ promoWidget(document.getElementById('hero-promo'), 'cards');
   }).catch(() => {});
   try { DESIGNS = (await api('/api/cards')).designs; } catch (e) { DESIGNS = []; }
   renderChips(); render();
-  const want = Number(new URLSearchParams(location.search).get('design'));
+  const want = new URLSearchParams(location.search).get('design');
   if (want && DESIGNS.some((d) => d.id === want)) openOrder(want);
 })();
 
@@ -35,7 +35,7 @@ function render() {
   }
   grid.innerHTML = list.map((d) => `
     <article class="bcard">
-      <button type="button" class="bcard-img ${d.back_url ? 'has-back' : ''}" data-id="${d.id}" aria-label="${d.back_url ? 'Flip to see the back of' : 'Choose'} ${esc(d.name)}">
+      <button type="button" class="bcard-img ${d.back_url ? 'has-back' : ''}" data-id="${esc(d.id)}" aria-label="${d.back_url ? 'Flip to see the back of' : 'Choose'} ${esc(d.name)}">
         <img class="front" src="${esc(d.front_url)}" alt="${esc(d.name)} business card, front" loading="lazy">
         ${d.back_url ? `<img class="back" src="${esc(d.back_url)}" alt="${esc(d.name)} business card, back" loading="lazy"><span class="flip-hint">Tap to flip</span>` : ''}
       </button>
@@ -44,12 +44,12 @@ function render() {
         ${d.price_cents != null ? `<span class="bcard-price">from ${money(d.price_cents)}</span>` : ''}
       </div>
       ${d.description ? `<p class="bcard-desc">${esc(d.description)}</p>` : ''}
-      <button type="button" class="btn btn-primary btn-sm bcard-go" data-order="${d.id}">Choose this design</button>
+      <button type="button" class="btn btn-primary btn-sm bcard-go" data-order="${esc(d.id)}">Choose this design</button>
     </article>`).join('');
   grid.querySelectorAll('.bcard-img').forEach((b) => b.addEventListener('click', () => {
-    if (b.classList.contains('has-back')) b.classList.toggle('flipped'); else openOrder(Number(b.dataset.id));
+    if (b.classList.contains('has-back')) b.classList.toggle('flipped'); else openOrder(b.dataset.id);
   }));
-  grid.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', () => openOrder(Number(b.dataset.order))));
+  grid.querySelectorAll('[data-order]').forEach((b) => b.addEventListener('click', () => openOrder(b.dataset.order)));
 }
 
 const dlg = document.getElementById('order');
@@ -63,7 +63,7 @@ function openOrder(id) {
   document.getElementById('of').hidden = false; document.getElementById('order-done').hidden = true;
   document.getElementById('o-err').textContent = '';
   orderPromo = promoWidget(document.getElementById('order-promo'), 'cards');
-  history.replaceState(null, '', `?design=${id}`);
+  history.replaceState(null, '', `?design=${encodeURIComponent(id)}`);
   dlg.showModal();
 }
 function closeOrder() { dlg.close(); history.replaceState(null, '', location.pathname); }

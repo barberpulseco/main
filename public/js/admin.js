@@ -522,9 +522,9 @@ function editDesign(id) {
   const side = (key, label) => `
     <div class="field"><label>${label}</label>
       <label class="dropzone" style="display:block;padding:0;overflow:hidden">
-        ${d[`${key}_url`] ? `<img src="${esc(d[`${key}_url`])}" alt="" style="width:100%;aspect-ratio:7/4;object-fit:cover;display:block">` : '<span style="display:block;padding:22px">Choose an image</span>'}
+        ${d[`${key}_url`] ? `<img src="${esc(d[`${key}_url`])}" alt="" style="width:100%;max-width:260px;aspect-ratio:4/7;object-fit:cover;display:block;margin:0 auto">` : '<span style="display:block;padding:22px">Choose an image</span>'}
         <input type="file" accept="image/*" class="sr" data-side="${key}"></label>
-      <span class="hint">Landscape image works best (about 1050 × 600).${d[`${key}_url`] ? ' Tap the image to replace it.' : ''}</span>
+      <span class="hint">Portrait image works best (about 720 × 1260, the same shape as the cards in the index).${d[`${key}_url`] ? ' Tap the image to replace it.' : ''}</span>
       ${key === 'back' && d.back_url ? '<button type="button" class="linkbtn" data-clear="back" style="justify-self:start;font-size:13px">Remove back image</button>' : ''}
     </div>`;
   openDrawer(d.name, `

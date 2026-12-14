@@ -320,7 +320,7 @@
     api('/api/cards').then(({ designs }) => {
       const g = document.getElementById('teaser-grid');
       if (!designs.length) { g.innerHTML = '<p class="muted" style="grid-column:1/-1">New card designs are dropping soon.</p>'; return; }
-      g.innerHTML = designs.slice(0, 4).map((d) => `<a class="bcard" href="/cards?design=${d.id}" style="text-decoration:none">
+      g.innerHTML = designs.slice(0, 4).map((d) => `<a class="bcard" href="/cards?design=${encodeURIComponent(d.id)}" style="text-decoration:none">
         <span class="bcard-img"><img class="front" src="${esc(d.front_url)}" alt="${esc(d.name)} business card" loading="lazy"></span>
         <span class="bcard-info"><span><h3>${esc(d.name)}</h3>${d.style ? `<span class="tag">${esc(d.style)}</span>` : ''}</span>${d.price_cents != null ? `<span class="bcard-price">from ${money(d.price_cents)}</span>` : ''}</span></a>`).join('');
     }).catch(() => {});
