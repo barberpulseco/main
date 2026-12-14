@@ -82,7 +82,7 @@
             <label class="dropzone" style="display:block" id="c-drop"><span id="c-file">📎 <u>Attach a photo</u> of you, your logo or a card you like</span>
               <input type="file" id="c-photo" accept="image/*" class="sr"></label></div>
           <div class="field"><label for="c-q">How many cards?</label>
-            <select id="c-q"><option value="250">250 cards</option><option value="500">500 cards</option><option value="1000">1,000 cards</option><option value="100">Not sure yet</option></select></div>
+            <select id="c-q"><option value="100">100 cards</option><option value="250" selected>250 cards</option><option value="500">500 cards</option><option value="1000">1,000 cards</option><option value="">Not sure yet</option></select></div>
           <div id="c-promo" style="margin-top:14px"></div>
           <p class="form-error" id="c-err"></p>
           <button class="btn btn-primary" id="c-go" style="width:100%">Request my custom card</button>
@@ -110,7 +110,13 @@
         <div class="field"><label for="o-p">Phone</label><input id="o-p" type="tel" autocomplete="tel" inputmode="tel" required></div>
       </div>
       <div class="field"><label for="o-q">How many cards?</label>
-        <select id="o-q"><option value="250">250 cards</option><option value="500">500 cards</option><option value="1000">1,000 cards</option></select></div>
+        <select id="o-q"><option value="100">100 cards</option><option value="250" selected>250 cards</option><option value="500">500 cards</option><option value="1000">1,000 cards</option></select></div>
+      <div class="field"><label>Your photo for the card <span class="muted">(optional)</span></label>
+        <label class="dropzone photo-drop" id="o-drop">
+          <img id="o-prev" alt="" hidden>
+          <span id="o-file">📸 <u>Add a picture</u> of you or your work</span>
+          <input type="file" id="o-photo" accept="image/*" class="sr"></label>
+        <button type="button" class="linkbtn" id="o-clear" hidden style="justify-self:start;font-size:13px">Remove photo</button></div>
       <div class="field"><label for="o-d">What goes on your card?</label>
         <textarea id="o-d" placeholder="Name, title, Instagram handle, phone, booking link, shop address…"></textarea></div>
       <div id="order-promo" style="margin-top:14px"></div>

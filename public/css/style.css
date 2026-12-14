@@ -481,3 +481,6 @@ input[type=range] { accent-color: var(--rust-btn); width: 100%; }
 .ig-dm { gap: 10px; }
 .dm-hint { font-size: 13px; color: #b9ab98; margin-top: 10px; max-width: 30em; }
 .dm-hint b { color: var(--cream); }
+
+.photo-drop { display: flex !important; align-items: center; gap: 14px; text-align: left; padding: 12px 14px; }
+.photo-drop img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; }

@@ -1,5 +1,5 @@
 // Business Card Index: gallery, style filters, order dialog with promo code.
-let DESIGNS = [], STYLE = 'All', QUERY = '', picked = null, orderPromo;
+let DESIGNS = [], STYLE = 'All', QUERY = '', picked = null, orderPromo, orderPhoto = null;
 const numLabel = (d) => (d.number ? `No. ${String(d.number).padStart(2, '0')}` : '');
 const fullName = (d) => [numLabel(d), d.name].filter(Boolean).join(' · ');
 
@@ -88,7 +88,12 @@ document.getElementById('of').addEventListener('submit', async (e) => {
       design_id: picked.id, name: document.getElementById('o-n').value, business_name: document.getElementById('o-b').value,
       email: document.getElementById('o-e').value, phone: document.getElementById('o-p').value,
       quantity: Number(document.getElementById('o-q').value), details: document.getElementById('o-d').value,
-      promo_code: orderPromo?.code || '' } });
+      promo_code: orderPromo?.code || '', has_photo: Boolean(orderPhoto) } });
+    if (r.uploads?.photo && orderPhoto) {
+      const up = await fetch(r.uploads.photo, { method: 'PUT', body: orderPhoto, headers: { 'Content-Type': orderPhoto.type || 'image/jpeg', 'x-upsert': 'false' } });
+      if (!up.ok) toast("Your order was sent, but the photo didn't upload. You can DM it to us.", true);
+    }
+    setOrderPhoto(null);
     promoStore.set('');
     document.getElementById('done-msg').textContent = `We got your request for "${fullName(picked)}"${r.promo_label ? ` with ${r.promo_label}` : ''}. We'll reach out shortly to confirm your details.`;
     document.getElementById('of').hidden = true; document.getElementById('order-done').hidden = false;
@@ -131,3 +136,21 @@ document.getElementById('find').addEventListener('input', (e) => { QUERY = e.tar
     busy(btn, false);
   });
 })();
+
+// photo picker in the order form
+function setOrderPhoto(file) {
+  orderPhoto = file;
+  const prev = document.getElementById('o-prev');
+  if (prev.src) URL.revokeObjectURL(prev.src);
+  prev.hidden = !file; if (file) prev.src = URL.createObjectURL(file); else prev.removeAttribute('src');
+  document.getElementById('o-file').innerHTML = file ? `📸 ${esc(file.name)} <u>(change)</u>` : '📸 <u>Add a picture</u> of you or your work';
+  document.getElementById('o-clear').hidden = !file;
+  if (!file) document.getElementById('o-photo').value = '';
+}
+document.getElementById('o-photo').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!f.type.startsWith('image/')) { toast('Please choose an image file.', true); return; }
+  if (f.size > 25 * 1024 * 1024) { toast('That photo is over 25 MB. Try a smaller one.', true); return; }
+  setOrderPhoto(f);
+});
+document.getElementById('o-clear').addEventListener('click', () => setOrderPhoto(null));
