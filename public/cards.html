@@ -17,6 +17,7 @@
     <a class="brand" href="/"><img src="/img/logo.svg" alt=""><span>THE BARBER PULSE</span></a>
     <nav class="nav-links">
       <a class="hide-sm" href="/studio">Card Studio</a>
+      <a class="hide-sm" href="#custom">Custom</a>
       <a class="hide-sm" href="/#packages">Packages</a>
       <a class="hide-sm" href="/#barber-of-the-block">Top 5</a>
       <a href="/login" id="nav-login">Log in</a>
@@ -34,6 +35,7 @@
           <a class="studio-cta" href="/studio"><b>✨ Design your own in the Card Studio</b><span>Upload your photo, add your details and play with the designs live.</span></a>
           <div class="cards-promo" id="hero-promo"></div>
         </div>
+        <p style="margin-top:14px;font-size:15px">Want something one of a kind? <a href="#custom" style="color:var(--rust);font-weight:800">Contact us for a custom card →</a></p>
       </div>
     </section>
 
@@ -46,6 +48,44 @@
         </div>
         <div class="chips" id="chips" role="toolbar" aria-label="Filter by style"></div>
         <div class="card-grid" id="grid"><p class="muted">Loading designs…</p></div>
+      </div>
+    </section>
+
+    <section class="custom-card" id="custom">
+      <div class="wrap custom-grid">
+        <div>
+          <p class="eyebrow">One of one</p>
+          <h2>Contact for a <span class="serif">custom card</span></h2>
+          <p class="lead">Don't see your vibe in the index? We'll design a card from scratch around you: your colours, your story, your shop. Every custom card is a 1 of 1.</p>
+          <ul class="custom-points">
+            <li>Front and back designed for you</li>
+            <li>Your photo, logo, QR code and booking link</li>
+            <li>A proof to approve before anything prints</li>
+          </ul>
+          <a class="btn" href="https://ig.me/m/barberpulse.co" target="_blank" rel="noopener">Or DM us "CARD" on Instagram</a>
+        </div>
+        <form class="card" id="cf" novalidate>
+          <div class="grid2">
+            <div class="field"><label for="c-n">Your name</label><input id="c-n" type="text" autocomplete="name" required></div>
+            <div class="field"><label for="c-h">Instagram handle</label><input id="c-h" type="text" placeholder="@yourname" autocapitalize="off"></div>
+            <div class="field"><label for="c-e">Email</label><input id="c-e" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="c-p">Phone</label><input id="c-p" type="tel" autocomplete="tel" inputmode="tel" required></div>
+            <div class="field"><label for="c-s">Shop / business <span class="muted">(optional)</span></label><input id="c-s" type="text" autocomplete="organization"></div>
+            <div class="field"><label for="c-w">Needed by <span class="muted">(optional)</span></label><input id="c-w" type="date"></div>
+          </div>
+          <div class="field"><label for="c-d">Describe your dream card</label>
+            <textarea id="c-d" rows="4" required placeholder="Colours, mood, a card from the index you like (e.g. No. 57 but in silver), what goes on the front and back…"></textarea></div>
+          <div class="field"><label>Reference photo or inspiration <span class="muted">(optional)</span></label>
+            <label class="dropzone" style="display:block" id="c-drop"><span id="c-file">📎 <u>Attach a photo</u> of you, your logo or a card you like</span>
+              <input type="file" id="c-photo" accept="image/*" class="sr"></label></div>
+          <div class="field"><label for="c-q">How many cards?</label>
+            <select id="c-q"><option value="250">250 cards</option><option value="500">500 cards</option><option value="1000">1,000 cards</option><option value="100">Not sure yet</option></select></div>
+          <div id="c-promo" style="margin-top:14px"></div>
+          <p class="form-error" id="c-err"></p>
+          <button class="btn btn-primary" id="c-go" style="width:100%">Request my custom card</button>
+          <p class="muted" style="font-size:13px;margin-top:10px;text-align:center">No payment now. We'll reach out to talk design and pricing.</p>
+          <div class="order-done" id="c-done" hidden><div class="big">✓</div><h2>Request sent</h2><p id="c-msg"></p></div>
+        </form>
       </div>
     </section>
   </main>

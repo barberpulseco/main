@@ -463,3 +463,18 @@ input[type=range] { accent-color: var(--rust-btn); width: 100%; }
 .studio-cta b { font-size: 18px; }
 .studio-cta span { font-size: 14px; color: #cbbfae; }
 .studio-cta:hover { background: var(--ink-2); }
+
+/* custom card request */
+.custom-card { background: var(--ink); color: var(--cream); padding: 80px 0; }
+.custom-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 44px; align-items: start; }
+.custom-card h2 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 900; text-transform: uppercase; margin-top: 10px; }
+.custom-card h2 .serif { text-transform: none; color: var(--flame); }
+.custom-card .eyebrow { color: var(--flame); }
+.custom-card .lead { color: #d9cdbc; font-size: 18px; margin: 16px 0 18px; }
+.custom-points { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 10px; }
+.custom-points li { padding-left: 30px; position: relative; font-weight: 700; }
+.custom-points li::before { content: "✓"; position: absolute; left: 0; color: var(--flame); font-weight: 900; }
+.custom-card > .wrap > div > .btn { border-color: var(--cream); color: var(--cream); }
+.custom-card form.card { color: var(--ink); }
+@media (max-width: 860px) { .custom-grid { grid-template-columns: 1fr; } }
+#custom, #business-cards, #barber-of-the-block, #barber-of-the-city, #packages, #why, #walk-ins { scroll-margin-top: 72px; }

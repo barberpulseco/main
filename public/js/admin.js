@@ -477,7 +477,7 @@ async function loadCards() {
       <td>${fmt.dateY(o.created_at)}<br><small class="muted">${fmt.time(o.created_at)}</small></td>
       <td><b>${esc(o.name)}</b>${o.business_name ? `<br><small>${esc(o.business_name)}</small>` : ''}<br><small><a href="tel:${esc(o.phone)}">${esc(o.phone || '')}</a> · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a></small></td>
       <td>${o.preview_url ? `<a href="${esc(o.preview_url)}" target="_blank" rel="noopener"><img src="${esc(o.preview_url)}" alt="Card preview" style="width:64px;aspect-ratio:4/7;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px"></a>` : ''}${esc(o.design_name || '—')}
-        ${o.photo_url ? `<br><a href="${esc(o.photo_url)}" target="_blank" rel="noopener" style="font-size:12px">Original photo ↗</a>` : ''}
+        ${o.photo_url ? `<br><a href="${esc(o.photo_url)}" target="_blank" rel="noopener" style="font-size:12px">${o.design_name === 'Custom card request' ? 'Reference photo' : 'Original photo'} ↗</a>` : ''}
         ${o.studio ? `<br><small class="muted">${esc([o.studio.handle, o.studio.specialty, o.studio.city].filter(Boolean).join(' · '))}</small>` : ''}</td>
       <td class="num">${o.quantity}</td>
       <td>${o.promo_code ? `<b>${esc(o.promo_code)}</b><br><small class="muted">${esc(o.promo_label || '')}</small>` : '—'}</td>

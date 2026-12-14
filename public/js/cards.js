@@ -97,3 +97,37 @@ document.getElementById('of').addEventListener('submit', async (e) => {
 });
 
 document.getElementById('find').addEventListener('input', (e) => { QUERY = e.target.value; render(); });
+
+// ---------- Custom card request ----------
+(function customCard() {
+  const f = document.getElementById('cf'); if (!f) return;
+  const cPromo = promoWidget(document.getElementById('c-promo'), 'cards');
+  let file = null;
+  document.getElementById('c-photo').addEventListener('change', (e) => {
+    file = e.target.files[0] || null;
+    document.getElementById('c-file').textContent = file ? `📎 ${file.name} (tap to change)` : '📎 Attach a photo';
+  });
+  api('/api/me').then(({ user }) => { if (!user) return;
+    document.getElementById('c-n').value ||= user.name || ''; document.getElementById('c-e').value ||= user.email || '';
+    document.getElementById('c-p').value ||= user.phone || ''; document.getElementById('c-h').value ||= user.instagram ? `@${user.instagram}` : '';
+  }).catch(() => {});
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('c-err'), btn = document.getElementById('c-go'); err.textContent = '';
+    const v = (id) => document.getElementById(id).value.trim();
+    const when = v('c-w');
+    const details = [v('c-d'), v('c-h') && `Instagram: ${v('c-h')}`, when && `Needed by: ${new Date(`${when}T12:00`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' })}`].filter(Boolean).join('\n');
+    busy(btn, true, 'Sending…');
+    try {
+      const r = await api('/api/cards/orders', { method: 'POST', body: { design_id: 'custom', name: v('c-n'), email: v('c-e'), phone: v('c-p'),
+        business_name: v('c-s'), quantity: Number(v('c-q')), details: v('c-d') ? details : '', has_photo: Boolean(file), promo_code: cPromo.code } });
+      if (r.uploads?.photo && file) await fetch(r.uploads.photo, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'false' } });
+      promoStore.set('');
+      [...f.children].forEach((el) => { if (el.id !== 'c-done') el.hidden = true; });
+      document.getElementById('c-msg').textContent = `Thanks ${v('c-n').split(' ')[0]}! We'll reach out shortly to start designing your one-of-one card.`;
+      document.getElementById('c-done').hidden = false;
+      document.getElementById('custom').scrollIntoView({ behavior: 'smooth' });
+    } catch (ex) { err.textContent = ex.message; }
+    busy(btn, false);
+  });
+})();
