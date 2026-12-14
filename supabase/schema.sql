@@ -135,3 +135,8 @@ alter table shoots add column if not exists discount_cents integer not null defa
 alter table card_designs enable row level security;
 alter table promo_codes  enable row level security;
 alter table card_orders  enable row level security;
+
+-- Card Studio: orders made in the live card builder carry their preview + photo
+alter table card_orders add column if not exists studio jsonb;
+alter table card_orders add column if not exists preview_path text;
+alter table card_orders add column if not exists photo_path text;

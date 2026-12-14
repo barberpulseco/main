@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Studio · The Barber Pulse</title>
+  <meta name="description" content="Upload your photo, add your details and design your own Barber Pulse business card live.">
+  <meta name="theme-color" content="#f1e7d8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800;900&family=DM+Serif+Display:ital@0;1&family=Kaushan+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="nav"><div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt=""><span>THE BARBER PULSE</span></a>
+    <nav class="nav-links">
+      <a class="hide-sm" href="/cards">Card Index</a>
+      <a href="/login" id="nav-login">Log in</a>
+      <a class="btn btn-primary btn-sm" href="/signup">Get featured</a>
+    </nav>
+  </div></header>
+
+  <main class="wrap studio">
+    <div class="studio-head">
+      <p class="eyebrow">The Barber Pulse · Print</p>
+      <h1>Card <span class="serif">Studio</span></h1>
+      <p class="lead">Drop in your photo and details, flip through the designs, and watch your card come to life. Download it, or order it printed.</p>
+    </div>
+
+    <div class="studio-grid">
+      <div class="studio-preview">
+        <canvas id="card" role="img" aria-label="Live preview of your business card"></canvas>
+        <p class="muted hint-drag">Drag the photo on the card to move it.</p>
+        <div class="row studio-actions">
+          <button type="button" class="btn btn-primary" id="order-btn">Order this card</button>
+          <button type="button" class="btn" id="download">Download</button>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <section class="card">
+          <h2>1 · Pick a design</h2>
+          <div class="tpls" id="tpls"></div>
+          <div class="field" style="margin-top:14px"><label>Colour</label><div class="chips" id="variants" style="margin:0"></div></div>
+        </section>
+
+        <section class="card">
+          <h2>2 · Your photo</h2>
+          <label class="dropzone" style="display:block;margin-top:10px">📸 <u>Upload a photo</u> of you or your work
+            <input type="file" id="photo" accept="image/*" class="sr"></label>
+          <div id="photo-tools" hidden style="margin-top:12px">
+            <div class="field" style="margin:0"><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="3" step="0.01" value="1"></div>
+            <button type="button" class="linkbtn" id="reset-photo" style="margin-top:6px">Reset position</button>
+          </div>
+          <p class="hint" style="font-size:12px;color:var(--muted);margin-top:8px">Your photo stays on your phone unless you order the card.</p>
+        </section>
+
+        <section class="card" id="fields">
+          <h2>3 · Your details</h2>
+          <div class="field"><label>I'm a…</label>
+            <select name="role"><option>Barber</option><option>Braider</option><option>Stylist</option></select></div>
+          <div class="grid2">
+            <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" maxlength="40" value="Your Name"></div>
+            <div class="field"><label for="f-handle">Instagram handle</label><input id="f-handle" name="handle" type="text" maxlength="40" value="@yourname" autocapitalize="off"></div>
+            <div class="field"><label for="f-spec">Specialty / title</label><input id="f-spec" name="specialty" type="text" maxlength="40" value="Fade Specialist"></div>
+            <div class="field"><label for="f-shop">Shop</label><input id="f-shop" name="shop" type="text" maxlength="40" value="Your Shop"></div>
+            <div class="field"><label for="f-city">City</label><input id="f-city" name="city" type="text" maxlength="40" value="Toronto, Ontario"></div>
+            <div class="field"><label for="f-num">Card number</label><input id="f-num" name="number" type="text" maxlength="3" value="1" inputmode="numeric"></div>
+          </div>
+          <div class="field"><label for="f-tag">Tagline <span class="muted">(optional)</span></label><input id="f-tag" name="tagline" type="text" maxlength="50" placeholder="Line ups straighter than a ruler."></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="order-dialog" id="order" aria-labelledby="s-title">
+    <form id="sf" novalidate>
+      <div class="order-head"><h2 id="s-title">Order your card</h2><button type="button" class="botb-close" id="s-close" aria-label="Close">✕</button></div>
+      <div class="order-pick"><img id="s-img" alt="Your card"><div><b id="s-name"></b><span class="muted">Your design from the Card Studio</span></div></div>
+      <div class="grid2">
+        <div class="field"><label for="s-n">Your name</label><input id="s-n" type="text" autocomplete="name" required></div>
+        <div class="field"><label for="s-p">Phone</label><input id="s-p" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      </div>
+      <div class="field"><label for="s-e">Email</label><input id="s-e" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="s-q">How many cards?</label>
+        <select id="s-q"><option value="250">250 cards</option><option value="500">500 cards</option><option value="1000">1,000 cards</option></select></div>
+      <div class="field"><label for="s-d">Anything to change or add? <span class="muted">(optional)</span></label>
+        <textarea id="s-d" placeholder="Phone number, booking link, QR code, back of the card…"></textarea></div>
+      <div id="s-promo" style="margin-top:14px"></div>
+      <p class="form-error" id="s-err"></p>
+      <div class="row" style="justify-content:space-between;margin-top:6px">
+        <span class="muted" style="font-size:13px">No payment now. We'll send a proof before printing.</span>
+        <button type="submit" class="btn btn-primary" id="s-go">Send order request</button>
+      </div>
+    </form>
+    <div id="done" class="order-done" hidden>
+      <div class="big">✓</div><h2>Request sent</h2><p id="done-msg"></p>
+      <button type="button" class="btn btn-dark" id="done-close">Keep designing</button>
+    </div>
+  </dialog>
+
+  <footer class="site"><div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="" style="width:30px;height:30px"><span>THE BARBER PULSE</span></a>
+    <span><a href="/cards">Business Card Index</a> · <a href="https://www.instagram.com/barberpulse.co/" target="_blank" rel="noopener">@barberpulse.co</a></span>
+  </div></footer>
+  <script src="/js/common.js"></script>
+  <script src="/js/studio.js"></script>
+</body>
+</html>
