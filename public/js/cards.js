@@ -1,5 +1,7 @@
 // Business Card Index: gallery, style filters, order dialog with promo code.
-let DESIGNS = [], STYLE = 'All', picked = null, orderPromo;
+let DESIGNS = [], STYLE = 'All', QUERY = '', picked = null, orderPromo;
+const numLabel = (d) => (d.number ? `No. ${String(d.number).padStart(2, '0')}` : '');
+const fullName = (d) => [numLabel(d), d.name].filter(Boolean).join(' · ');
 
 // A code applied here is remembered and pre-filled in the order form.
 promoWidget(document.getElementById('hero-promo'), 'cards');
@@ -28,19 +30,24 @@ function renderChips() {
 
 function render() {
   const grid = document.getElementById('grid');
-  const list = DESIGNS.filter((d) => STYLE === 'All' || d.style === STYLE);
+  const q = QUERY.trim().toLowerCase().replace(/^(no\.?|#)\s*/, '');
+  const list = DESIGNS.filter((d) => (STYLE === 'All' || d.style === STYLE)
+    && (!q || (/^\d+$/.test(q) ? Number(q) === d.number : `${d.name} ${d.style || ''} ${d.description || ''}`.toLowerCase().includes(q))));
+  document.getElementById('count').textContent = `${list.length} design${list.length === 1 ? '' : 's'}`;
   if (!DESIGNS.length) {
     grid.innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>New designs are on the way</b>We're adding our card designs now. Want one made for your shop? DM <a href="https://www.instagram.com/barberpulse.co/" target="_blank" rel="noopener">@barberpulse.co</a>.</div>`;
     return;
   }
+  if (!list.length) { grid.innerHTML = `<p class="muted" style="grid-column:1/-1">No card matches "${esc(QUERY)}". Try another number or name.</p>`; return; }
   grid.innerHTML = list.map((d) => `
     <article class="bcard">
-      <button type="button" class="bcard-img ${d.back_url ? 'has-back' : ''}" data-id="${esc(d.id)}" aria-label="${d.back_url ? 'Flip to see the back of' : 'Choose'} ${esc(d.name)}">
+      <button type="button" class="bcard-img ${d.back_url ? 'has-back' : ''}" data-id="${esc(d.id)}" aria-label="${d.back_url ? 'Flip to see the back of' : 'Choose'} ${esc(fullName(d))}">
+        ${d.number ? `<span class="bcard-num" aria-hidden="true">${String(d.number).padStart(2, '0')}</span>` : ''}
         <img class="front" src="${esc(d.front_url)}" alt="${esc(d.name)} business card, front" loading="lazy">
         ${d.back_url ? `<img class="back" src="${esc(d.back_url)}" alt="${esc(d.name)} business card, back" loading="lazy"><span class="flip-hint">Tap to flip</span>` : ''}
       </button>
       <div class="bcard-info">
-        <div><h3>${esc(d.name)}</h3>${d.style ? `<span class="tag">${esc(d.style)}</span>` : ''}</div>
+        <div>${d.number ? `<p class="bcard-no">${numLabel(d)}</p>` : ''}<h3>${esc(d.name)}</h3>${d.style ? `<span class="tag">${esc(d.style)}</span>` : ''}</div>
         ${d.price_cents != null ? `<span class="bcard-price">from ${money(d.price_cents)}</span>` : ''}
       </div>
       ${d.description ? `<p class="bcard-desc">${esc(d.description)}</p>` : ''}
@@ -57,8 +64,8 @@ function openOrder(id) {
   picked = DESIGNS.find((d) => d.id === id);
   if (!picked) return;
   document.getElementById('o-img').src = picked.front_url;
-  document.getElementById('o-img').alt = `${picked.name} business card`;
-  document.getElementById('o-name').textContent = picked.name;
+  document.getElementById('o-img').alt = `${fullName(picked)} business card`;
+  document.getElementById('o-name').textContent = fullName(picked);
   document.getElementById('o-meta').textContent = [picked.style, picked.price_cents != null ? `from ${money(picked.price_cents)}` : ''].filter(Boolean).join(' · ');
   document.getElementById('of').hidden = false; document.getElementById('order-done').hidden = true;
   document.getElementById('o-err').textContent = '';
@@ -83,8 +90,10 @@ document.getElementById('of').addEventListener('submit', async (e) => {
       quantity: Number(document.getElementById('o-q').value), details: document.getElementById('o-d').value,
       promo_code: orderPromo?.code || '' } });
     promoStore.set('');
-    document.getElementById('done-msg').textContent = `We got your request for "${picked.name}"${r.promo_label ? ` with ${r.promo_label}` : ''}. We'll reach out shortly to confirm your details.`;
+    document.getElementById('done-msg').textContent = `We got your request for "${fullName(picked)}"${r.promo_label ? ` with ${r.promo_label}` : ''}. We'll reach out shortly to confirm your details.`;
     document.getElementById('of').hidden = true; document.getElementById('order-done').hidden = false;
   } catch (ex) { err.textContent = ex.message; }
   busy(btn, false);
 });
+
+document.getElementById('find').addEventListener('input', (e) => { QUERY = e.target.value; render(); });

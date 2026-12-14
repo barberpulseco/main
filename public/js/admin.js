@@ -466,7 +466,7 @@ async function loadCards() {
       <button type="button" class="bcard-img" onclick="editDesign(${d.id})" aria-label="Edit ${esc(d.name)}">
         ${d.front_url ? `<img class="front" src="${esc(d.front_url)}" alt="">` : '<span class="noimg">No front image yet</span>'}
       </button>
-      <div class="bcard-info"><div><h3>${esc(d.name)}</h3>${d.style ? `<span class="tag">${esc(d.style)}</span>` : ''} ${d.active ? '' : '<span class="tag">Hidden</span>'}</div>
+      <div class="bcard-info"><div>${d.sort > 0 ? `<p class="bcard-no">No. ${String(d.sort).padStart(2, '0')}</p>` : ''}<h3>${esc(d.name)}</h3>${d.style ? `<span class="tag">${esc(d.style)}</span>` : ''} ${d.active ? '' : '<span class="tag">Hidden</span>'}</div>
         ${d.price_cents != null ? `<span class="bcard-price">${money(d.price_cents)}</span>` : ''}</div>
       <div class="row"><button class="btn btn-sm" onclick="editDesign(${d.id})">Edit</button>${d.back_url ? '<span class="muted" style="font-size:12px">Front + back</span>' : '<span class="muted" style="font-size:12px">Front only</span>'}</div>
     </article>`).join('') : '<p class="muted">No designs yet. Click <b>+ New design</b> to add your first card.</p>';
@@ -535,6 +535,7 @@ function editDesign(id) {
       <div class="field"><label>Design name</label><input name="name" type="text" value="${esc(d.name)}" required></div>
       <div class="grid2">
         <div class="field"><label>Style <span class="muted">(used as a filter)</span></label><input name="style" type="text" value="${esc(d.style || '')}" placeholder="Minimal, Bold, Luxury…" list="styles"></div>
+        <div class="field"><label>Card number <span class="muted">(shown on the index)</span></label><input name="number" type="number" min="1" step="1" value="${d.sort > 0 ? d.sort : ''}" placeholder="e.g. 57"></div>
         <div class="field"><label>Price from (CAD) <span class="muted">optional</span></label><input name="price" type="number" min="0" step="0.01" value="${d.price_cents != null ? (d.price_cents / 100).toFixed(2) : ''}"></div>
       </div>
       <datalist id="styles">${[...new Set(window._designs.map((x) => x.style).filter(Boolean))].map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
@@ -548,7 +549,7 @@ function editDesign(id) {
     if (f.active.checked && !d.front_url) return toast('Add a front image before showing it publicly.', true);
     try {
       await api(`/api/admin/cards/${id}`, { method: 'PATCH', body: { name: f.name.value, style: f.style.value, description: f.description.value,
-        price_cents: f.price.value === '' ? null : Math.round(Number(f.price.value) * 100), active: f.active.checked } });
+        price_cents: f.price.value === '' ? null : Math.round(Number(f.price.value) * 100), active: f.active.checked, sort: Number(f.number.value) || 0 } });
       toast('Design saved'); closeDrawer(); loadCards();
     } catch (err) { toast(err.message, true); }
   };

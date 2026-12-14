@@ -28,13 +28,18 @@
       <div class="wrap">
         <p class="eyebrow">The Barber Pulse · Print</p>
         <h1>Business Card <span class="serif">Index</span></h1>
-        <p class="lead">Every card we've designed, in one place. Find a look you like, tap <b>Choose this design</b>, and we'll make it yours with your name, shop and handle.</p>
+        <p class="lead">Every card we've designed, in one place. Every card has a number. Find a look you like, tap <b>Choose this design</b>, and we'll make it yours with your name, shop and handle.</p>
         <div class="cards-promo" id="hero-promo"></div>
       </div>
     </section>
 
     <section class="block" style="padding-top:28px">
       <div class="wrap">
+        <div class="find-row">
+          <label class="sr" for="find">Find a card by number or name</label>
+          <input id="find" type="search" placeholder="Find by number, e.g. 27, or name" inputmode="search" autocomplete="off">
+          <span class="muted" id="count"></span>
+        </div>
         <div class="chips" id="chips" role="toolbar" aria-label="Filter by style"></div>
         <div class="card-grid" id="grid"><p class="muted">Loading designs…</p></div>
       </div>
