@@ -8,7 +8,7 @@ const DAY = 86_400_000;
 (async function init() {
   const { user } = await api('/api/me');
   if (!user) return (location.href = '/login');
-  if (user.role !== 'admin') return (location.href = '/portal');
+  if (user.role !== 'admin') return (location.href = '/dashboard');
   document.getElementById('who').textContent = user.name;
   CONFIG = await api('/api/config');
   bindUI();
@@ -390,13 +390,17 @@ function renderBarbers() {
   const rows = state.barbers.filter((b) => !q || `${b.name} ${b.email} ${b.phone} ${b.shop_name}`.toLowerCase().includes(q));
   document.getElementById('barbers-body').innerHTML = rows.length ? rows.map((b) => `
     <tr class="click" onclick="openBarber(${b.id})">
-      <td><b>${esc(b.name)}</b>${b.instagram ? `<br><small class="muted">@${esc(b.instagram)}</small>` : ''}</td>
-      <td>${esc(b.phone || '')}<br><small class="muted">${esc(b.email)}</small></td>
+      <td><b>${esc(b.name)}</b> <span class="tag">${ROLE_LABEL[b.role] || esc(b.role)}</span>${b.instagram ? `<br><small class="muted">@${esc(b.instagram)}</small>` : ''}</td>
+      <td>${esc(b.phone || '')}<br><small class="muted">${esc(b.email)}${b.email_verified ? ' ✓' : ' · unverified'}</small></td>
       <td>${esc(b.shop_name || '—')}</td>
       <td class="num">${b.shoots}</td><td class="num">${money(b.paid_cents)}</td>
       <td class="num">${b.owing_cents ? `<b style="color:var(--bad)">${money(b.owing_cents)}</b>` : '—'}</td>
       <td>${fmt.dateY(b.created_at)}</td>
     </tr>`).join('') : '<tr><td colspan="7" class="empty">No barbers yet. Share barberpulse.co/signup.</td></tr>';
+}
+const ROLE_LABEL = { barber: 'Barber', braider: 'Braider', shop_owner: 'Shop owner', client: 'Client' };
+async function setRole(id, role) {
+  try { await api(`/api/admin/users/${id}/role`, { method: 'PATCH', body: { role } }); toast('Role updated.'); await loadBarbers(); } catch (e) { toast(e.message, true); }
 }
 async function openBarber(id) {
   const b = state.barbers.find((x) => x.id === id);
@@ -405,6 +409,8 @@ async function openBarber(id) {
     <div class="card">
       <p><a href="tel:${esc(b.phone)}">${esc(b.phone || 'No phone')}</a> · <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></p>
       <p class="muted" style="font-size:14px;margin-top:4px">${esc(b.shop_name || 'No shop')} ${b.shop_address ? `· ${esc(b.shop_address)}` : ''}</p>
+      <p class="muted" style="font-size:14px;margin-top:4px">Email ${b.email_verified ? 'confirmed ✓' : 'not confirmed yet'}</p>
+      <div class="field" style="max-width:220px"><label for="role-${b.id}">Role</label><select id="role-${b.id}" onchange="setRole(${b.id}, this.value)">${Object.entries(ROLE_LABEL).map(([k, v]) => `<option value="${k}" ${k === b.role ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div style="margin-top:6px">${b.shop_name ? mapLinks({ name: b.shop_name, address: b.shop_address }) : ''}</div>
       <div class="kpis" style="margin:14px 0 0"><div class="kpi"><div class="k">Paid</div><div class="v">${money(b.paid_cents)}</div></div><div class="kpi"><div class="k">Owing</div><div class="v">${money(b.owing_cents)}</div></div></div>
       <div class="row" style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="newShoot({ barberId: ${b.id} })">New shoot</button><button class="btn btn-sm" onclick="newShoot({ walkin: true, barberId: ${b.id} })">Log walk-in</button><button class="btn btn-sm" onclick="resetPw(${b.id})">Reset password</button></div>
@@ -423,6 +429,7 @@ function addBarber() {
       <div class="field"><label>Name</label><input name="name" type="text" required></div>
       <div class="field"><label>Email</label><input name="email" type="email" required></div>
       <div class="field"><label>Phone</label><input name="phone" type="tel"></div>
+      <div class="field"><label>Role</label><select name="role"><option value="barber">Barber</option><option value="braider">Braider</option><option value="shop_owner">Shop owner</option></select></div>
       <div class="field"><label>Shop name</label><input name="shop" type="text"></div>
       <div class="field"><label>Shop address</label><input name="addr" type="text"></div>
       <button class="btn btn-primary" style="margin-top:14px">Add barber</button>
@@ -431,7 +438,7 @@ function addBarber() {
   f.onsubmit = async (e) => {
     e.preventDefault();
     try {
-      const r = await api('/api/admin/barbers', { method: 'POST', body: { name: f.name.value, email: f.email.value, phone: f.phone.value,
+      const r = await api('/api/admin/barbers', { method: 'POST', body: { name: f.name.value, email: f.email.value, phone: f.phone.value, role: f.role.value,
         shop: f.shop.value ? { name: f.shop.value, address: f.addr.value } : null } });
       prompt('Barber added. Temporary password to give them:', r.temp_password);
       closeDrawer(); loadBarbers();

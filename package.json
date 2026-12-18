@@ -12,7 +12,8 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "db:migrate": "node scripts/migrate.js",
-    "seed": "node scripts/seed-demo.js"
+    "seed": "node scripts/seed-demo.js",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

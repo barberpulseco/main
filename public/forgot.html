@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Forgot password · The Barber Pulse</title>
+</head>
+<body class="app-body">
+  <header class="nav"><div class="wrap"><a class="brand" href="/"><img src="/img/logo.svg" alt=""><span>THE BARBER PULSE</span></a></div></header>
+  <main class="auth-shell">
+    <form class="card auth-card" id="f">
+      <p class="eyebrow">The Barber Pulse</p>
+      <h1>Forgot password</h1>
+      <p class="muted">Enter the email you signed up with. We'll send you a link to choose a new password.</p>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <p class="form-error" id="err"></p>
+      <button class="btn btn-primary" style="width:100%;margin-top:6px">Send reset link</button>
+      <p class="muted" style="margin-top:16px;font-size:14px"><a href="/login">Back to log in</a></p>
+    </form>
+    <div class="card auth-card hide" id="done">
+      <p class="eyebrow">Check your inbox</p>
+      <h1>Link sent</h1>
+      <p class="muted">If <b id="sent-to"></b> has a Barber Pulse account, a reset link is on its way. It works for 1 hour. Check your spam folder if you don't see it in a minute.</p>
+      <p class="muted" style="margin-top:16px;font-size:14px">Still stuck? DM <a href="https://www.instagram.com/barberpulse.co/" target="_blank" rel="noopener">@barberpulse.co</a>.</p>
+    </div>
+  </main>
+  <script src="/js/common.js"></script>
+  <script>
+    const f = document.getElementById('f');
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector('button');
+      busy(btn, true, 'Sending…');
+      try {
+        await api('/api/auth/forgot', { method: 'POST', body: { email: f.email.value } });
+        document.getElementById('sent-to').textContent = f.email.value;
+        f.classList.add('hide'); document.getElementById('done').classList.remove('hide');
+      } catch (err) { document.getElementById('err').textContent = err.message; busy(btn, false); }
+    });
+  </script>
+</body>
+</html>

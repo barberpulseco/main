@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Choose a new password · The Barber Pulse</title>
+</head>
+<body class="app-body">
+  <header class="nav"><div class="wrap"><a class="brand" href="/"><img src="/img/logo.svg" alt=""><span>THE BARBER PULSE</span></a></div></header>
+  <main class="auth-shell">
+    <form class="card auth-card" id="f">
+      <p class="eyebrow">The Barber Pulse</p>
+      <h1>New password</h1>
+      <p class="muted">Choose a new password. Every other device you're logged in on will be logged out.</p>
+      <div class="field"><label for="pw">New password</label><input id="pw" name="pw" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters.</span></div>
+      <div class="field"><label for="pw2">Type it again</label><input id="pw2" name="pw2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <p class="form-error" id="err"></p>
+      <button class="btn btn-primary" style="width:100%;margin-top:6px">Save new password</button>
+      <p class="muted" style="margin-top:16px;font-size:14px">Link expired? <a href="/forgot">Send a new one</a></p>
+    </form>
+  </main>
+  <script src="/js/common.js"></script>
+  <script>
+    // the token never stays in the address bar (or in history) once it's read
+    const token = new URLSearchParams(location.search).get('token') || '';
+    history.replaceState(null, '', '/reset');
+    const f = document.getElementById('f'), err = document.getElementById('err');
+    if (!token) err.innerHTML = 'This page needs the link from your email. <a href="/forgot">Send a new one</a>.';
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (f.pw.value !== f.pw2.value) { err.textContent = "The two passwords don't match."; return; }
+      const btn = f.querySelector('button');
+      busy(btn, true, 'Saving…');
+      try {
+        const r = await api('/api/auth/reset', { method: 'POST', body: { token, password: f.pw.value } });
+        toast('Password changed. You are logged in.');
+        location.href = r.next;
+      } catch (ex) { err.textContent = ex.message; busy(btn, false); }
+    });
+  </script>
+</body>
+</html>

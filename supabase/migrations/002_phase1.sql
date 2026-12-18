@@ -1,10 +1,9 @@
 -- =====================================================================
--- Barber Pulse — Phase 1 schema (DRAFT, NOT APPLIED)
+-- 002 — Phase 1: roles, email tokens, profiles, cards, orders, affiliates,
+-- commissions, payouts, analytics, audit log. Reviewed in docs/phase1/schema.md.
 --
--- Proposal for review. It is not run by the app or by `npm run db:migrate`.
--- Once approved it becomes supabase/migrations/002_phase1.sql, applied after
--- 001 (today's supabase/schema.sql), by a migration runner that records each
--- file in schema_migrations so nothing is re-run on cold start.
+-- Applied once by lib/migrate.js (recorded in schema_migrations). Written to
+-- be safe to re-run anyway.
 --
 -- Conventions
 --   * money: integer cents + a currency column ('cad' | 'usd'); never floats
@@ -12,11 +11,6 @@
 --   * timestamps: timestamptz; ids: bigserial (matches existing tables)
 --   * RLS on, no policies: only the server (connection string) reads data
 -- =====================================================================
-
-create table if not exists schema_migrations (
-  version     text primary key,
-  applied_at  timestamptz not null default now()
-);
 
 -- ---------------------------------------------------------------------
 -- 1. Users, roles, email verification, password reset
@@ -27,6 +21,8 @@ alter table users add constraint users_role_check
 alter table users add column if not exists email_verified_at timestamptz;
 alter table users add column if not exists last_login_at     timestamptz;
 alter table users add column if not exists disabled_at       timestamptz;
+-- sessions issued before this moment are rejected (password reset/change logs out other devices)
+alter table users add column if not exists password_changed_at timestamptz;
 
 -- One-time tokens. Only a SHA-256 of the token is stored; the raw token is
 -- only ever in the email link.
@@ -94,7 +90,7 @@ insert into reserved_handles (handle, reason) values
   ('api','route'),('admin','route'),('portal','route'),('login','route'),('logout','route'),('signup','route'),
   ('cards','route'),('studio','route'),('dashboard','route'),('r','route'),('c','route'),('img','route'),
   ('css','route'),('js','route'),('settings','route'),('verify','route'),('reset','route'),('orders','route'),
-  ('checkout','route'),('help','route'),('about','route'),('terms','route'),('privacy','route'),('404','route'),
+  ('checkout','route'),('forgot','route'),('help','route'),('about','route'),('terms','route'),('privacy','route'),('404','route'),
   ('barberpulse','brand'),('thebarberpulse','brand'),('barberoftheblock','brand'),('braideroftheblock','brand'),
   ('pulse','brand'),('support','brand'),('official','brand')
 on conflict do nothing;
@@ -377,7 +373,6 @@ create index if not exists audit_log_entity_idx on audit_log (entity_type, entit
 -- ---------------------------------------------------------------------
 -- Row Level Security: on, no policies (same model as today)
 -- ---------------------------------------------------------------------
-alter table schema_migrations  enable row level security;
 alter table auth_tokens        enable row level security;
 alter table profiles           enable row level security;
 alter table handle_redirects   enable row level security;

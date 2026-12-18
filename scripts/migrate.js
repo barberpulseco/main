@@ -1,10 +1,9 @@
-// Applies supabase/schema.sql to DATABASE_URL. Safe to re-run.
+// Applies pending supabase/migrations/*.sql to DATABASE_URL. Safe to re-run.
 try { process.loadEnvFile?.('.env'); } catch {}
-const fs = require('node:fs');
-const path = require('node:path');
 const { pool } = require('../lib/db');
+const { runPending } = require('../lib/migrate');
 (async () => {
-  await pool.query(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8'));
-  console.log('Schema applied.');
+  const applied = await runPending(pool, { log: console.log });
+  console.log(applied.length ? `Done: ${applied.length} migration(s) applied.` : 'Already up to date.');
   await pool.end();
 })().catch((e) => { console.error(e.message); process.exit(1); });

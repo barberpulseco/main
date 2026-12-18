@@ -20,7 +20,12 @@
       <form id="step1">
         <p class="eyebrow">Step 1 of 2 · About you</p>
         <h1>Get featured</h1>
-        <p class="muted">Create your account with The Barber Pulse to see your photos and book shoots.</p>
+        <p class="muted">Create your free Barber Pulse account: see your shoot photos, build your collectible card and your profile page.</p>
+        <fieldset class="field role-pick"><legend>I'm a…</legend>
+          <label><input type="radio" name="role" value="barber" checked><span>Barber</span></label>
+          <label><input type="radio" name="role" value="braider"><span>Braider</span></label>
+          <label><input type="radio" name="role" value="shop_owner"><span>Shop owner</span></label>
+        </fieldset>
         <div class="field"><label for="name">Full name</label><input id="name" type="text" autocomplete="name" required></div>
         <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(416) 555-0123" required></div>
@@ -33,7 +38,7 @@
       <form id="step2" class="hide">
         <p class="eyebrow">Step 2 of 2 · Where you cut</p>
         <h1>Your shop</h1>
-        <p class="muted">So we know where to go for your shoot.</p>
+        <p class="muted">So we know where to go for your shoot. We just emailed you a link to confirm your email too.</p>
         <div id="picker" style="margin-top:14px"></div>
         <div class="field"><label for="ig">Instagram handle <span class="muted">(optional)</span></label><input id="ig" type="text" placeholder="@yourhandle" autocapitalize="off"></div>
         <p class="form-error" id="err2"></p>
@@ -51,7 +56,7 @@
     api('/api/me').then(({ user }) => {
       if (!user) return;
       if (user.role === 'admin') location.href = '/admin';
-      else if (user.onboarded) location.href = params.get('book') ? '/portal#book' : '/portal';
+      else if (user.onboarded) location.href = params.get('book') ? '/dashboard#book' : '/dashboard';
       else showStep2();
     });
 
@@ -61,7 +66,7 @@
       busy(btn, true, 'Creating account…');
       try {
         await api('/api/auth/signup', { method: 'POST', body: {
-          name: s1.name.value, email: s1.email.value, phone: s1.phone.value, password: s1.pw.value } });
+          name: s1.name.value, email: s1.email.value, phone: s1.phone.value, password: s1.pw.value, role: s1.role.value } });
         showStep2();
       } catch (err) { document.getElementById('err1').textContent = err.message; }
       busy(btn, false);

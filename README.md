@@ -3,8 +3,9 @@
 Landing page, barber portal and admin dashboard for **The Barber Pulse** (@barberpulse.co).
 
 - **Landing** (`/`): the why (Supply / Demand / Trust / Distribution), how it works, the Content Packages menu, the $20 Walk-in Special and Barber of the Block.
-- **Barber sign-up** (`/signup`): name, email, phone, password → their shop (📍 nearby barbershops from their location, search, or manual entry) → Instagram.
-- **Barber portal** (`/portal`): previews of their photos, the rest locked behind a Stripe paywall ($20 for walk-ins, or whatever balance is owed), the Google Drive link after payment, booking another shoot, and Google Maps / Apple Maps links to their shop.
+- **Sign-up** (`/signup`): barber / braider / shop owner, name, email, phone, password → their shop (📍 nearby barbershops from their location, search, or manual entry) → Instagram. Sends an email-confirmation link.
+- **Dashboard** (`/dashboard`): My Card, My Profile, My Photos, Orders, Affiliate, Settings. **My Photos** is the original barber portal: previews of their photos, the rest locked behind a Stripe paywall ($20 for walk-ins, or whatever balance is owed), the Google Drive link after payment, booking another shoot, and Google Maps / Apple Maps links to their shop. `/portal` redirects here. **Settings**: details, email (with re-confirmation), password.
+- **Accounts**: email confirmation (`/verify`), forgot / reset password (`/forgot`, `/reset`). Changing or resetting a password logs out every other device.
 - **Admin** (`/admin`, Ethan): revenue and shoots by day / week / month, a calendar, photos due, outstanding balances, requests to confirm, barbers, shops visited, photo uploads, Drive links, and recording cash / e-Transfer payments.
 
 **Stack:** GitHub → Vercel (static pages + one Express serverless function at `/api`) → Supabase Postgres (data) + Supabase Storage (photos, private bucket). Stripe Checkout for payments. No frontend build step.
@@ -24,7 +25,7 @@ Locked photos are never sent to the browser. Every photo is served through a sig
 
 ### 1. Supabase
 1. Create a project at [supabase.com](https://supabase.com) (region: **Canada (Central)**).
-2. **SQL Editor** → paste all of `supabase/schema.sql` → **Run**.
+2. Nothing to paste: the app applies `supabase/migrations/*.sql` itself on its first request after each deploy (or run `npm run db:migrate`). `/api/health` shows which migrations are applied.
 3. Copy these values (you'll need them in step 3):
    - **Project Settings → Database → Connection string → Transaction pooler** (port 6543) → `DATABASE_URL`, with your DB password filled in.
    - **Project Settings → API** → Project URL → `SUPABASE_URL`, and the `service_role` key → `SUPABASE_SERVICE_ROLE_KEY`.
@@ -49,6 +50,7 @@ git push -u origin main
    | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `barberpulseco@gmail.com` + a strong password (account is created on first visit) |
    | `SITE_URL` | `https://barberpulse.co` |
    | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | see step 4 |
+   | `RESEND_API_KEY` / `MAIL_FROM` | see step 5 (email confirmation + password reset) |
    | `GOOGLE_MAPS_API_KEY` | optional: better nearby-shop results |
 3. Deploy.
 4. **Settings → Domains** → add `barberpulse.co` and `www.barberpulse.co`. At the registrar where the domain was bought, set the DNS records Vercel shows (usually an `A` record for `@` pointing to `76.76.21.21` and a `CNAME` for `www` pointing to `cname.vercel-dns.com`).
@@ -60,7 +62,12 @@ git push -u origin main
 
 Without a Stripe key, the Unlock button tells barbers to pay Ethan directly. Ethan then records the cash / e-Transfer payment in Admin, which unlocks the photos just the same.
 
-### 5. Optional: Google Maps
+### 5. Email (Resend)
+1. [resend.com](https://resend.com) → **Domains** → add `barberpulse.co` → add the DNS records it shows at your registrar → wait for "Verified".
+2. **API Keys** → create one with "Sending access" → `RESEND_API_KEY`. Set `MAIL_FROM` to e.g. `The Barber Pulse <hello@barberpulse.co>`.
+3. Redeploy. Without a key, nobody receives confirmation or reset emails: the links are only printed in the Vercel function logs.
+
+### 6. Optional: Google Maps
 For Google's barbershop data instead of OpenStreetMap: Google Cloud → enable **Places API (New)** → create an API key (restrict it to the Places API) → `GOOGLE_MAPS_API_KEY`. Apple Maps / Google Maps "open in" links work with no key.
 
 ---
@@ -74,7 +81,18 @@ npm run db:migrate
 npm run seed                # optional demo data (local databases only)
 npm run dev                 # http://localhost:3000
 ```
-Without Supabase keys, photos are stored in `./.local-uploads` (local development only).
+Without Supabase keys, photos are stored in `./.local-uploads` (local development only). Without `RESEND_API_KEY`, confirmation and reset emails are printed in the terminal: copy the link from there.
+
+## Tests
+Integration tests boot the real app against a throwaway local Postgres. The database is wiped first, so its name must contain `test`:
+```bash
+createdb bp_test
+TEST_DATABASE_URL=postgres://localhost/bp_test npm test
+```
+Without `TEST_DATABASE_URL` the tests are skipped.
+
+## Database changes
+Add a new numbered file in `supabase/migrations/` (e.g. `003_something.sql`). Never edit a file that has already shipped. Each file runs once, in its own transaction, and is recorded in `schema_migrations`.
 
 ## Changing prices
 Prices live in `lib/packages.js` (used for booking and billing) **and** in the menu in `public/index.html` (the marketing page). Update both.
@@ -84,10 +102,14 @@ Prices live in `lib/packages.js` (used for booking and billing) **and** in the m
 api/index.js          Vercel serverless entry → lib/app.js
 lib/app.js            every API route (auth, onboarding, portal, payments, admin)
 lib/db.js             Postgres pool
-lib/auth.js           password hashing + signed session cookie, admin bootstrap
+lib/migrate.js        applies supabase/migrations/*.sql once each
+lib/auth.js           password hashing, signed session cookie, email tokens, role guards, admin bootstrap
+lib/mail.js           confirmation + reset emails (Resend)
 lib/storage.js        Supabase Storage signed upload/view URLs
 lib/stripe.js         Stripe Checkout + webhook verification
 lib/packages.js       pricing
-supabase/schema.sql   database schema (RLS on, no public access)
-public/               landing, signup, login, portal, admin (vanilla HTML/CSS/JS)
+supabase/migrations/  database schema, one numbered file per change (RLS on, no public access)
+docs/phase1/          Phase 1 data-model write-up
+public/               landing, signup, login, dashboard, admin (vanilla HTML/CSS/JS)
+test/                 integration tests (node:test)
 ```

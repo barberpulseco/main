@@ -1,22 +1,18 @@
-let CONFIG, ME, otherPicker;
+// My Photos tab of the dashboard (formerly the standalone barber portal):
+// shoot previews, the Stripe unlock, and booking another shoot.
+let CONFIG, ME_PHOTOS, otherPicker;
 
-(async function init() {
-  const { user } = await api('/api/me');
-  if (!user) return (location.href = '/login');
-  if (user.role === 'admin') return (location.href = '/admin');
-  if (!user.onboarded) return (location.href = '/signup');
-  ME = user;
+async function initPhotos(user) {
+  ME_PHOTOS = user;
   CONFIG = await api('/api/config');
-  document.getElementById('who').textContent = user.email;
-  document.getElementById('hello').textContent = `Hey ${user.name.split(' ')[0]}`;
   renderShop();
   setupBooking();
   await handleReturnFromStripe();
-  loadShoots();
-})().catch((e) => toast(e.message, true));
+  await loadShoots();
+}
 
 function renderShop() {
-  const s = ME.shop;
+  const s = ME_PHOTOS.shop;
   document.getElementById('shop-card').innerHTML = `
     <div class="shoot-head">
       <div><p class="eyebrow">Where you cut</p><h3 style="margin-top:4px;font-size:18px">${esc(s?.name || 'No shop set')}</h3>

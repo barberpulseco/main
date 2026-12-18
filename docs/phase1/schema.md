@@ -1,8 +1,7 @@
 # Phase 1 data model — proposal for review
 
-**Status:** draft. Nothing has been migrated. The SQL is in [`002_phase1.draft.sql`](./002_phase1.draft.sql).
-It was checked against Postgres 16 on top of today's `supabase/schema.sql`. It applies cleanly, can be re-run safely,
-and the guardrail constraints below were tested to reject bad rows.
+**Status:** approved and shipped as [`supabase/migrations/002_phase1.sql`](../../supabase/migrations/002_phase1.sql).
+One addition since review: `users.password_changed_at`, so a password reset or change logs out other devices.
 
 Every existing table and column stays as it is. This draft only adds tables and columns, so the live site and portal keep working.
 

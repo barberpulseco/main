@@ -350,7 +350,7 @@
       if (!user) return;
       const a = document.getElementById('nav-login');
       a.textContent = 'My account';
-      a.href = user.role === 'admin' ? '/admin' : '/portal';
+      a.href = user.role === 'admin' ? '/admin' : '/dashboard';
     }).catch(() => {});
   </script>
 </body>

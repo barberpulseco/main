@@ -475,7 +475,7 @@ document.getElementById('sf').addEventListener('submit', async (e) => {
   render(); renderThumbs();
   api('/api/me').then(({ user }) => {
     if (!user) return;
-    const a = document.getElementById('nav-login'); a.textContent = 'My account'; a.href = user.role === 'admin' ? '/admin' : '/portal';
+    const a = document.getElementById('nav-login'); a.textContent = 'My account'; a.href = user.role === 'admin' ? '/admin' : '/dashboard';
     document.getElementById('s-n').value ||= user.name || ''; document.getElementById('s-e').value ||= user.email || ''; document.getElementById('s-p').value ||= user.phone || '';
   }).catch(() => {});
 })();

@@ -9,7 +9,7 @@ promoWidget(document.getElementById('hero-promo'), 'cards');
 (async function init() {
   api('/api/me').then(({ user }) => {
     if (!user) return;
-    const a = document.getElementById('nav-login'); a.textContent = 'My account'; a.href = user.role === 'admin' ? '/admin' : '/portal';
+    const a = document.getElementById('nav-login'); a.textContent = 'My account'; a.href = user.role === 'admin' ? '/admin' : '/dashboard';
     document.getElementById('o-n').value ||= user.name || '';
     document.getElementById('o-e').value ||= user.email || '';
     document.getElementById('o-p').value ||= user.phone || '';

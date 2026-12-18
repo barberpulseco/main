@@ -1,5 +1,6 @@
--- Barber Pulse schema. Paste into Supabase → SQL Editor → Run (safe to re-run),
--- or run `npm run db:migrate` with DATABASE_URL set.
+-- 001 — the original Barber Pulse schema (formerly supabase/schema.sql).
+-- Applied by lib/migrate.js; every statement is idempotent, so databases that
+-- already ran the old schema.sql just record it as applied.
 --
 -- All access goes through the Vercel server using the database connection string,
 -- so Row Level Security is switched ON with no policies: the public anon key and

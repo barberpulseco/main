@@ -484,3 +484,22 @@ input[type=range] { accent-color: var(--rust-btn); width: 100%; }
 
 .photo-drop { display: flex !important; align-items: center; gap: 14px; text-align: left; padding: 12px 14px; }
 .photo-drop img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; }
+
+/* ---------- dashboard (Phase 1) ---------- */
+.dash-tabs { position: sticky; top: 0; z-index: 5; background: var(--cream); }
+.dash-h2 { font-size: 18px; font-weight: 900; text-transform: uppercase; margin: 26px 0 12px; }
+.dash-panel h2 { font-size: 22px; font-weight: 900; text-transform: uppercase; margin-top: 6px; }
+.soon { max-width: 640px; }
+.soon .muted { margin-top: 6px; }
+.soon-list { margin: 14px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+.settings-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.settings-grid h3 { font-size: 16px; font-weight: 900; text-transform: uppercase; }
+.banner.warn { background: #fff4dc; border-color: #ecd49a; }
+.banner .linkbtn { margin-left: 6px; }
+.role-pick { border: 0; padding: 0; margin: 14px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.role-pick legend { font-weight: 700; font-size: 14px; margin-bottom: 6px; padding: 0; width: 100%; }
+.role-pick label { flex: 1 1 0; min-width: 90px; }
+.role-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.role-pick span { display: block; text-align: center; padding: 10px 8px; border: 1.5px solid var(--line); border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; background: #fff; }
+.role-pick input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--cream); }
+.role-pick input:focus-visible + span { outline: 3px solid var(--rust-btn); outline-offset: 2px; }

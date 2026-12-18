@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · The Barber Pulse</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <meta name="robots" content="noindex">
+</head>
+<body class="app-body">
+  <header class="apphead"><div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt=""><span>BARBER PULSE<small id="role-label">Dashboard</small></span></a>
+    <div class="who"><span id="who" class="hide-sm"></span><button class="btn btn-sm" onclick="logout()">Log out</button></div>
+  </div></header>
+
+  <main class="app wrap">
+    <div id="verify-banner"></div>
+    <div id="banner"></div>
+    <div class="page-title">
+      <div><p class="eyebrow">Welcome back</p><h1 id="hello">Your dashboard</h1></div>
+    </div>
+
+    <nav class="tabs dash-tabs" aria-label="Dashboard sections">
+      <button data-tab="card">My Card</button>
+      <button data-tab="profile">My Profile</button>
+      <button data-tab="photos">My Photos</button>
+      <button data-tab="orders">Orders</button>
+      <button data-tab="affiliate">Affiliate</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- My Card (card-back editor + live preview arrive in the next build step) -->
+    <section class="dash-panel" data-panel="card" hidden>
+      <div class="card soon">
+        <p class="eyebrow">Coming soon</p>
+        <h2>Your collectible card</h2>
+        <p class="muted">Pick your best shoot photo for the front, fill in your stats for the back, and watch it update live. The QR code on the back opens your Barber Pulse profile.</p>
+        <ul class="soon-list"><li>Front photo from your shoots, centred on you</li><li>Years cutting, specialties, bio and fun stats</li><li>Order packs and track them here</li></ul>
+      </div>
+    </section>
+
+    <!-- My Profile -->
+    <section class="dash-panel" data-panel="profile" hidden>
+      <div class="card soon">
+        <p class="eyebrow">Coming soon</p>
+        <h2>Your profile page</h2>
+        <p class="muted">barberpulse.co/<b>yourname</b>: your photos, shop, specialties, a Book button and your Pulse badges. You'll see how many people scanned your card, viewed your page and tapped Book, every week.</p>
+      </div>
+    </section>
+
+    <!-- My Photos (the original barber portal) -->
+    <section class="dash-panel" data-panel="photos" hidden>
+      <div class="row" style="justify-content:flex-end;margin-bottom:12px"><a class="btn btn-primary" href="#book">Book a shoot</a></div>
+      <div class="card" style="margin-bottom:16px" id="shop-card"></div>
+
+      <h2 class="dash-h2">Your shoots</h2>
+      <div id="shoots"><div class="card empty">Loading…</div></div>
+
+      <section id="book" class="card" style="margin-top:28px">
+        <p class="eyebrow">Book another slot</p>
+        <h2 style="margin-top:6px">Request a shoot</h2>
+        <p class="muted" style="font-size:14px;margin-top:4px">Pick a package and a time that works. Ethan will confirm your slot.</p>
+        <form id="bf">
+          <div class="field"><label for="pkg">Package</label><select id="pkg" required></select><span class="hint" id="pkg-detail"></span></div>
+          <div class="field"><label>Add-ons</label><div id="addons"></div></div>
+          <div class="grid2">
+            <div class="field"><label for="when">Preferred date &amp; time</label><input id="when" type="datetime-local" required></div>
+            <div class="field"><label for="where">Location</label><select id="where"><option value="mine">My shop</option><option value="other">Somewhere else…</option></select></div>
+          </div>
+          <div id="other-shop" class="hide" style="margin-top:10px"></div>
+          <div class="field"><label for="notes">Anything we should know? <span class="muted">(optional)</span></label><textarea id="notes" placeholder="Looks you want, best time to walk in, parking…"></textarea></div>
+          <div id="book-promo" style="margin-top:16px"></div>
+          <div class="row" style="margin-top:16px;justify-content:space-between">
+            <div><span class="muted" style="font-size:13px">Estimated total</span><div id="total" style="font-size:26px;font-weight:900">$0</div><div id="total-off" class="muted" style="font-size:13px"></div></div>
+            <button class="btn btn-primary">Request shoot</button>
+          </div>
+          <p class="form-error" id="berr"></p>
+        </form>
+      </section>
+    </section>
+
+    <!-- Orders -->
+    <section class="dash-panel" data-panel="orders" hidden>
+      <div class="card empty"><b>No card orders yet</b>When you order a pack of cards, you'll follow it here: paid → printing → shipped.</div>
+    </section>
+
+    <!-- Affiliate -->
+    <section class="dash-panel" data-panel="affiliate" hidden>
+      <div class="card soon">
+        <p class="eyebrow">Coming soon</p>
+        <h2>Earn with Barber Pulse</h2>
+        <p class="muted">Get your own code and link. When someone orders cards with it, you earn a commission, and they get a discount on their first order. Joining is free.</p>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="dash-panel" data-panel="settings" hidden>
+      <div class="settings-grid">
+        <form class="card" id="sf-details">
+          <h3>Your details</h3>
+          <div class="field"><label for="s-name">Name</label><input id="s-name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="s-phone">Phone</label><input id="s-phone" type="tel" autocomplete="tel"></div>
+          <div class="field"><label for="s-ig">Instagram</label><input id="s-ig" type="text" placeholder="@yourhandle" autocapitalize="off"></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:14px">Save</button>
+        </form>
+
+        <form class="card" id="sf-email">
+          <h3>Email</h3>
+          <p class="muted" style="font-size:14px" id="s-email-status"></p>
+          <div class="field"><label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="s-email-pw">Current password</label><input id="s-email-pw" type="password" autocomplete="current-password"><span class="hint">Needed only to change your email.</span></div>
+          <div class="row" style="margin-top:14px"><button class="btn btn-primary btn-sm">Change email</button><button type="button" class="btn btn-sm" id="s-resend">Resend confirmation</button></div>
+        </form>
+
+        <form class="card" id="sf-password">
+          <h3>Password</h3>
+          <div class="field"><label for="s-cur">Current password</label><input id="s-cur" type="password" autocomplete="current-password" required></div>
+          <div class="field"><label for="s-new">New password</label><input id="s-new" type="password" autocomplete="new-password" minlength="8" required><span class="hint">At least 8 characters. Logs you out everywhere else.</span></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:14px">Change password</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/photos.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

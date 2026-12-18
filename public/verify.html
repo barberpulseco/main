@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Confirm your email · The Barber Pulse</title>
+</head>
+<body class="app-body">
+  <header class="nav"><div class="wrap"><a class="brand" href="/"><img src="/img/logo.svg" alt=""><span>THE BARBER PULSE</span></a></div></header>
+  <main class="auth-shell">
+    <div class="card auth-card">
+      <p class="eyebrow">The Barber Pulse</p>
+      <h1 id="h">Confirming…</h1>
+      <p class="muted" id="msg">One second.</p>
+      <a class="btn btn-primary hide" id="go" style="width:100%;margin-top:18px" href="/dashboard">Go to my dashboard</a>
+    </div>
+  </main>
+  <script src="/js/common.js"></script>
+  <script>
+    const token = new URLSearchParams(location.search).get('token') || '';
+    history.replaceState(null, '', '/verify');
+    const h = document.getElementById('h'), msg = document.getElementById('msg'), go = document.getElementById('go');
+    (async () => {
+      try {
+        if (!token) throw new Error('This page needs the link from your email.');
+        const r = await api('/api/auth/verify', { method: 'POST', body: { token } });
+        h.textContent = 'Email confirmed';
+        msg.textContent = "You're all set. Thanks!";
+        go.href = r.next; go.textContent = r.next === '/login' ? 'Log in' : 'Continue';
+      } catch (e) {
+        h.textContent = "That link didn't work";
+        msg.textContent = e.message;
+        go.href = '/dashboard#settings'; go.textContent = 'Send a new link';
+      }
+      go.classList.remove('hide');
+    })();
+  </script>
+</body>
+</html>
